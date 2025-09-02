@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>สแกนเช็คชื่อกีฬาสี</title>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <style>
+    body { font-family: sans-serif; text-align: center; margin-top: 20px; }
+    #reader { width: 300px; margin: auto; }
+    .msg { margin-top: 20px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h2>📷 สแกน QR เพื่อเช็คชื่อ</h2>
+  <div id="reader"></div>
+  <p class="msg" id="msg"></p>
+
+  <script>
+    const scriptURL = "https://script.google.com/macros/s/AKfycbx_hR6Ww3_52ain2MGlxvDBjmELymEGsrBtIshT0YPjyXQAtcvMua9eV9bJjuj7pBE_/exec"; // ใส่ URL จาก Apps Script
+
+    function onScanSuccess(decodedText, decodedResult) {
+      document.getElementById("msg").innerText = "QR ที่อ่านได้: " + decodedText;
+
+      // ส่งไป Google Sheets
+      fetch(scriptURL, {
+        method: "POST",
+        body: new URLSearchParams({
+          "data": decodedText
+        })
+      })
+      .then(res => res.text())
+      .then(txt => {
+        document.getElementById("msg").innerText = "✅ เช็คชื่อสำเร็จ: " + decodedText;
+      })
+      .catch(err => {
+        document.getElementById("msg").innerText = "❌ เกิดข้อผิดพลาด";
+      });
+    }
+
+    const html5QrCode = new Html5Qrcode("reader");
+    html5QrCode.start(
+      { facingMode: "environment" }, // กล้องหลัง
+      { fps: 10, qrbox: 250 },
+      onScanSuccess
+    );
+  </script>
+</body>
+</html>
